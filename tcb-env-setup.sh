@@ -69,7 +69,7 @@ tcb_env_setup_usage () {
     echo "  -t <version tag>: select tag mode"
     echo "      With this flag enabled the script will automatically run with no need"
     echo "      for user input. Valid values for <version tag> can be found online:"
-    echo "      https://registry.hub.docker.com/r/torizon/torizoncore-builder/tags?page=1&ordering=last_updated."
+    echo "      https://registry.hub.docker.com/r/matheuscastello/torizoncore-builder/tags?page=1&ordering=last_updated."
     echo "      Whatever <version tag> is provided will then be pulled from online."
     echo "      This flag is mutually exclusive with the -a flag."
     echo ""
@@ -195,11 +195,11 @@ if [ $under_windows = "1" -a $# -eq 0 ]; then
 fi
 
 # Get list of image tags from docker hub
-remote_tags=$(curl -L -s 'https://registry.hub.docker.com/v2/namespaces/torizon/repositories/torizoncore-builder/tags' | sed -n -e 's/\("name"\) *: *\("[^"]\+"\)/\n\1:\2\n/gp' | \
+remote_tags=$(curl -L -s 'https://registry.hub.docker.com/v2/namespaces/matheuscastello/repositories/torizoncore-builder/tags' | sed -n -e 's/\("name"\) *: *\("[^"]\+"\)/\n\1:\2\n/gp' | \
               sed -n -e 's/"name":"\([^"]\+\)"/\1/p')
 # Get list of image tags locally
 # TODO RegEx Fails on MacOS. This one works: sed -En 's/^.*torizoncore-builder[[:space:]]+([0-9]+).*$/\1/p'
-local_tags=$(docker images torizon/torizoncore-builder | sed -n 's/^.*torizoncore-builder\s\+\([0-9]\+\).*$/\1/p')
+local_tags=$(docker images matheuscastello/torizoncore-builder | sed -n 's/^.*torizoncore-builder\s\+\([0-9]\+\).*$/\1/p')
 
 # Determine the tag with the greatest numerical major revision
 get_latest_tag () {
@@ -269,7 +269,7 @@ echo -e "Setting up TorizonCore Builder with version $chosen_tag.\n"
 if [[ $pull_remote == true ]]
 then
     echo -e "Pulling TorizonCore Builder..."
-    if docker pull torizon/torizoncore-builder:"$chosen_tag"; then
+    if docker pull matheuscastello/torizoncore-builder:"$chosen_tag"; then
         echo -e "Done!\n"
     else
         echo "Error: could not pull TorizonCore Builder from Docker Hub!"
@@ -293,7 +293,7 @@ function tcb_dynamic_params() {
 # TODO Not compatible with ZSH
 export -f tcb_dynamic_params
 
-alias torizoncore-builder='docker run --rm '"$interactive_flags"' '"$volumes"'-v "$(pwd)":/workdir -v '"$storage"':/storage -v /var/run/docker.sock:/var/run/docker.sock'"$network"'$(tcb_dynamic_params) '"$*"' torizon/torizoncore-builder:'"$chosen_tag"
+alias torizoncore-builder='docker run --rm '"$interactive_flags"' '"$volumes"'-v "$(pwd)":/workdir -v '"$storage"':/storage -v /var/run/docker.sock:/var/run/docker.sock'"$network"'$(tcb_dynamic_params) '"$*"' matheuscastello/torizoncore-builder:'"$chosen_tag"
 
 echo "Setup complete! TorizonCore Builder is now ready to use."
 
